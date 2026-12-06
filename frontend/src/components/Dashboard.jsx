@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { apiUrl } from "../api";
 import "../pages/Dashboard.css";
 
 function Dashboard() {
@@ -20,8 +21,8 @@ function Dashboard() {
       setLoading(true);
 
       const [statsResponse, participantsResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/attendance/stats"),
-        fetch("http://localhost:5000/api/participants"),
+        fetch(apiUrl("/api/attendance/stats")),
+        fetch(apiUrl("/api/participants")),
       ]);
 
       if (!statsResponse.ok || !participantsResponse.ok) {

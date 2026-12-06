@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import QRCode from "qrcode";
+import { apiUrl } from "../api";
 import "./Registration.css";
 
 function Registration() {
@@ -34,7 +35,7 @@ function Registration() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/registration/register",
+        apiUrl("/api/registration/register"),
         {
           method: "POST",
           headers: {

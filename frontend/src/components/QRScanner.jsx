@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
+import { apiUrl } from "../api";
 import "../pages/QRScanner.css";
 
 function QRScanner() {
@@ -40,7 +41,7 @@ function QRScanner() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/verify",
+        apiUrl("/api/verify"),
         {
           method: "POST",
           headers: {

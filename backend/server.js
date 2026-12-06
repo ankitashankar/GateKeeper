@@ -1,6 +1,3 @@
-const dns = require("dns");
-dns.setServers(["8.8.8.8"]);
-
 const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
@@ -12,7 +9,25 @@ const Participant = require("./models/Participant");
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      const isLocalDevelopmentOrigin =
+        process.env.NODE_ENV !== "production" &&
+        /^https?:\/\/localhost(?::\d+)?$/.test(origin || "");
+
+      callback(
+        null,
+        !origin || allowedOrigins.includes(origin) || isLocalDevelopmentOrigin
+      );
+    },
+  })
+);
 app.use(express.json());
 
 // Test route
@@ -144,18 +159,21 @@ app.get("/api/participants", async (req, res) => {
   }
 });
 
-// Connect to MongoDB
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connected Successfully!");
+async function startServer() {
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI environment variable is required.");
+  }
 
-    const PORT = process.env.PORT || 5000;
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log("MongoDB Connected Successfully!");
 
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((error) => {
-    console.error("MongoDB Connection Failed:", error.message);
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
   });
+}
+
+startServer().catch((error) => {
+  console.error("Server startup failed:", error.message);
+  process.exit(1);
+});
